@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="FI Servis etkileşimli demosu: iş emri oluşturun, teknisyen atayın, parça maliyetini ve cihazın servis geçmişini deneyin.">
+  <title>FI Servis · Etkileşimli Demo | FI Teknoloji</title>
+  <link rel="stylesheet" href="assets/fi-servis-demo.css">
+  <script src="assets/fi-servis-demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <header class="topbar">
+    <a class="brand" href="/yazilimlar.html" aria-label="FI Soft yazılımlarına dön"><span class="brand-mark">FI</span><span>FI <b>Servis</b><small>TEKNİK SERVİS YÖNETİMİ</small></span></a>
+    <nav aria-label="Üst menü"><a class="back-link" href="/yazilimlar.html">← Yazılımlar</a><a class="button button-dark" href="/fi-servis.html#demo-talep">Pilot talep et <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <div class="demo-notice"><span class="notice-dot" aria-hidden="true"></span><strong>Etkileşimli demo</strong><span>Örnek veriler · Bu tarayıcıda saklanır</span><span class="notice-detail">Gerçek müşteri bilgisi girmeyin.</span></div>
+  <main id="main" class="workspace">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div><p class="eyebrow">SERVİS OPERASYONU</p><h1 id="page-title">Her işin durumu, tek ekranda.</h1><p class="subheading">İş emrini açın, ekibinizi atayın, cihazın servis geçmişini izleyin.</p></div>
+      <button class="button button-primary" id="new-job" type="button"><span aria-hidden="true">＋</span> Yeni iş emri</button>
+    </section>
+
+    <div id="storage-warning" class="warning" role="status" hidden></div>
+    <section class="stats" aria-label="İş emri özeti" id="stats"></section>
+
+    <section class="board" aria-labelledby="board-title">
+      <div class="board-top"><div><h2 id="board-title">İş emirleri</h2><span id="result-count" class="muted" aria-live="polite"></span></div><div class="board-actions"><button id="export-data" class="text-button" type="button">↓ Yedek indir</button><button id="import-data" class="text-button" type="button">↑ Yedek yükle</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></div>
+      <div class="filters">
+        <label class="search-field"><span class="sr-only">Müşteri, cihaz, seri numarası veya arıza ara</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Müşteri, cihaz veya seri no ara…" maxlength="160"></label>
+        <label><span class="sr-only">Durum filtresi</span><select id="status-filter"><option value="">Tüm durumlar</option><option>Yeni</option><option>Planlandı</option><option>İşlemde</option><option>Tamamlandı</option></select></label>
+        <label><span class="sr-only">Teknisyen filtresi</span><select id="technician-filter"><option value="">Tüm teknisyenler</option></select></label>
+        <button class="text-button clear-filter" id="clear-filters" type="button" hidden>Filtreleri temizle</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">İş emri / müşteri</th><th scope="col">Cihaz</th><th scope="col">Teknisyen</th><th scope="col">Planlanan tarih</th><th scope="col">Durum</th><th scope="col"><span class="sr-only">İşlemler</span></th></tr></thead><tbody id="jobs-body"></tbody></table></div>
+      <div id="empty-state" class="empty-state" hidden><span aria-hidden="true">⌕</span><h3>Bu aramada iş emri yok.</h3><p>Başka bir kelime deneyin veya filtreleri temizleyin.</p><button type="button" class="button button-light" id="empty-clear">Filtreleri temizle</button></div>
+      <div class="board-footer"><span><span class="local-dot" aria-hidden="true"></span>Demo kayıtları yalnızca bu tarayıcıda tutulur.</span><button class="text-button reset-button" id="reset-demo" type="button">Örnek verileri sıfırla</button></div>
+    </section>
+
+    <section class="next-step"><div class="next-icon" aria-hidden="true">↗</div><div><h2>Servis akışınıza birlikte uyarlayalım.</h2><p>Bu ilk demo; iş emri, parça ve geçmiş akışını gösterir. Ekip erişimi ve merkezi kayıt için pilot kapsamı birlikte belirlenir.</p></div><a class="button button-light" href="/fi-servis.html#demo-talep">FI Servis’i incele</a></section>
+  </main>
+  <footer class="footer"><a href="/">FI Teknoloji</a><span>FI Soft · İşletme yazılımları</span><span>Demo sürümü 0.1</span></footer>
+
+  <dialog id="job-dialog" aria-labelledby="dialog-title">
+    <form id="job-form">
+      <div class="dialog-header"><div><p class="eyebrow" id="dialog-kicker">YENİ KAYIT</p><h2 id="dialog-title">Yeni iş emri</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Pencereyi kapat">×</button></div>
+      <div class="dialog-content">
+        <div class="form-main">
+          <p class="form-help">Örnek bilgilerle deneyin. Yıldız (*) işaretli alanlar zorunludur.</p>
+          <div class="field-grid">
+            <label class="field span-2">Müşteri / işletme *<input name="customer" id="job-customer" required minlength="2" maxlength="120" autocomplete="off" placeholder="Örnek Market"></label>
+            <label class="field">Cihaz / model *<input name="device" id="job-device" required minlength="2" maxlength="120" autocomplete="off" placeholder="Dikey soğutucu"></label>
+            <label class="field">Seri numarası *<input name="serial" id="job-serial" required minlength="2" maxlength="80" autocomplete="off" placeholder="DEMO-001"></label>
+            <label class="field span-2">Arıza / talep *<textarea name="issue" id="job-issue" required minlength="3" maxlength="1200" rows="3" placeholder="Cihaz yeterli soğutmuyor."></textarea></label>
+            <label class="field">Teknisyen<input name="technician" id="job-technician" maxlength="80" list="technicians" placeholder="Henüz atanmadı" autocomplete="off"><datalist id="technicians"><option value="Demo Teknisyen 1"></option><option value="Demo Teknisyen 2"></option></datalist></label>
+            <label class="field">Planlanan tarih *<input name="dueDate" id="job-date" type="date" required min="2000-01-01" max="2100-12-31"></label>
+            <label class="field">Öncelik<select name="priority" id="job-priority"><option>Normal</option><option>Yüksek</option><option>Acil</option></select></label>
+            <label class="field">Durum<select name="status" id="job-status"><option>Yeni</option><option>Planlandı</option><option>İşlemde</option><option>Tamamlandı</option></select></label>
+          </div>
+          <section class="parts-section" aria-labelledby="parts-heading"><div class="section-top"><h3 id="parts-heading">Kullanılan parçalar</h3><button class="text-button" id="add-part" type="button">＋ Parça ekle</button></div><p class="muted small">Adet × birim maliyet. Tutarlar KDV hariç örnek parça maliyetidir.</p><div id="parts-list"></div><p id="no-parts" class="no-parts">Henüz parça eklenmedi.</p><div class="parts-total"><span>Parça toplamı</span><strong id="parts-total">₺0,00</strong></div></section>
+          <label class="field note-field">Servis notu<textarea id="job-note" rows="2" maxlength="1200" placeholder="Yapılan işlem veya durum değişikliğinin açıklaması…"></textarea><span class="small muted">Kaydettiğinizde servis geçmişine eklenir.</span></label>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </div>
+        <aside class="history-panel"><div class="section-top"><h3>Servis geçmişi</h3><span class="history-label" id="history-count"></span></div><p class="small muted">Aynı müşteri ve seri numarasına ait kayıtlar. Her iş emrinin son 100 işlemi saklanır.</p><div id="history-list"></div></aside>
+      </div>
+      <div class="dialog-footer"><p>Bu işlem yalnızca demo kaydını günceller.</p><div><button class="button button-light" id="cancel-dialog" type="button">Vazgeç</button><button class="button button-primary" type="submit" id="save-job">İş emrini kaydet</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title"><div class="confirm-content"><p class="eyebrow">DEMO VERİLERİ</p><h2 id="confirm-title">Onay gerekiyor</h2><p id="confirm-message"></p><div class="confirm-actions"><button class="button button-light" id="confirm-cancel" type="button">Vazgeç</button><button class="button button-primary" id="confirm-accept" type="button">Onayla</button></div></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="noscript">Bu etkileşimli demoyu kullanmak için tarayıcınızda JavaScript’i etkinleştirin.</div></noscript>
+</body>
+</html>
