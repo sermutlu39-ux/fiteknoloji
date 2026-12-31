@@ -187,17 +187,37 @@
   </script>
 <script defer="" src="site.js?v=20261104-seo1"></script><script>(()=>{
 const form=document.getElementById('fiRoiForm'),get=id=>document.getElementById('fi-'+id),quote=document.getElementById('fi-roi-quote');
-const money=v=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(v),num=v=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1}).format(v);
+const money=(v,digits=0)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',minimumFractionDigits:digits,maximumFractionDigits:digits}).format(v),num=v=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1}).format(v);
 function calculate(v){const changes=v.stores*v.labels*v.rate/100*52,hours=changes*v.seconds/3600*v.saving/100,labor=hours*v.wage,print=changes*v.paper,net=labor+print-v.running;return{hours,labor,print,net,month:net/12,first:v.investment===null?null:net-v.investment,payback:net>0&&v.investment!==null?v.investment/net*12:null};}
 let summary='';
 function update(){if(!form.checkValidity()){['net','hours','month','payback','first','labor','print','cost'].forEach(id=>get(id).textContent='—');get('roi-status').textContent='Lütfen boş veya sınır dışı alanları düzeltin.';quote.disabled=true;return;}
 const v=Object.fromEntries([...form.querySelectorAll('input')].map(el=>[el.name,el.value===''?null:Number(el.value)])),r=calculate(v);
 get('net').textContent=money(r.net);get('hours').textContent=num(r.hours)+' saat';get('month').textContent=money(r.month);get('labor').textContent=money(r.labor);get('print').textContent=money(r.print);get('cost').textContent=money(v.running);get('first').textContent=r.first===null?'Yatırım tutarı girin':money(r.first);get('payback').textContent=v.investment===null?'Yatırım tutarı girin':r.payback===null?'Geri dönüş oluşmuyor':num(r.payback)+' ay';
 get('roi-status').textContent=r.net<=0?'Bu varsayımlarda yıllık net tasarruf oluşmuyor.':v.running===0?'ESL işletme gideri 0 ₺ kabul edildi. Gerçek gideri girerek hesabı tamamlayın.':'Sonuçlar girdiğiniz varsayımlara göre güncellendi.';
-summary='ESL tasarruf hesabım: '+v.stores+' şube, şube başına '+v.labels+' etiket; haftalık değişim %'+v.rate+'; etiket başına '+v.seconds+' sn; saatlik maliyet '+money(v.wage)+'; baskı '+money(v.paper)+'; zaman azalması %'+v.saving+'; yıllık ESL gideri '+money(v.running)+'; ilk yatırım '+(v.investment===null?'belirtilmedi':money(v.investment))+'. Tahmini yıllık net operasyonel fayda '+money(r.net)+', zaman kazancı '+num(r.hours)+' saat. Teklif rica ediyorum.';
+summary='ESL tasarruf hesabım: '+v.stores+' şube, şube başına '+v.labels+' etiket; haftalık değişim %'+v.rate+'; etiket başına '+v.seconds+' sn; saatlik maliyet '+money(v.wage)+'; baskı '+money(v.paper,2)+'; zaman azalması %'+v.saving+'; yıllık ESL gideri '+money(v.running)+'; ilk yatırım '+(v.investment===null?'belirtilmedi':money(v.investment))+'. Tahmini yıllık net operasyonel fayda '+money(r.net)+', zaman kazancı '+num(r.hours)+' saat. Teklif rica ediyorum.';
 quote.disabled=false;}
 form.addEventListener('input',update);form.addEventListener('submit',e=>{e.preventDefault();update()});form.addEventListener('reset',()=>setTimeout(update,0));
-quote.addEventListener('click',()=>{if(!form.reportValidity())return;document.getElementById('branchCount').value=get('stores').value;document.getElementById('labelCount').value=Number(get('stores').value)*Number(get('labels').value);document.getElementById('productGroup').selectedIndex=0;document.getElementById('productGroup').dispatchEvent(new Event('change'));document.getElementById('quoteNote').value=summary;document.getElementById('hizli-teklif').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.getElementById('companyName').focus({preventScroll:true});});
+quote.addEventListener('click',()=>{
+  if(!form.reportValidity())return;
+  update();
+  const product=document.getElementById('productGroup');
+  const quantity=document.getElementById('labelCount');
+  const total=Number(get('stores').value)*Number(get('labels').value);
+  // Ürün değişimi önceki adedi temizler. Hesaplanan toplamı bundan sonra aktar.
+  product.value='Elektronik raf etiketi';
+  product.dispatchEvent(new Event('change'));
+  document.getElementById('branchCount').value=get('stores').value;
+  // Çok şubeli hesaplarda toplam, elle giriş sınırını aşabilir.
+  if(total>Number(quantity.max)){
+    const previousMax=quantity.max;
+    quantity.max=String(total);
+    product.addEventListener('change',()=>{quantity.max=previousMax;},{once:true});
+  }
+  quantity.value=String(total);
+  document.getElementById('quoteNote').value=summary;
+  document.getElementById('hizli-teklif').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.getElementById('companyName').focus({preventScroll:true});
+});
 update();
 })();</script></body>
 </html>
